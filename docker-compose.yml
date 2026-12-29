@@ -1,0 +1,36 @@
+services:
+  stock-analyzer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: stock_market_analyzer
+    restart: unless-stopped
+    user: "${UID:-1000}:${GID:-1000}"
+    # Por defecto solo accesible desde localhost para proteger tus datos financieros
+    ports:
+      - "${BIND_HOST:-127.0.0.1}:${PORT:-8000}:8000"
+    volumes:
+      - ./data:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - PORT=8000
+      - HOST=0.0.0.0
+      - DATABASE_PATH=/app/data/mercado.db
+      - EXPORTS_PATH=/app/data/exports
+      # Variables opcionales para IA (configúralas en tu archivo .env local, chmod 600 .env)
+      # - AI_PROVIDER=local
+      # - AI_API_BASE=http://host.docker.internal:11434/v1
+      # - AI_API_KEY=
+      # - AI_MODEL=llama3.2
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

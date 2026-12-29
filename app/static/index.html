@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanzAI - Dashboard de Inversión y Ahorro a Largo Plazo</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            900: '#0b1120',
+                            800: '#0f172a',
+                            700: '#1e293b',
+                            600: '#334155'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Chart.js para gráficos duraderos e interactivos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Marked.js para formatear respuestas Markdown de la IA -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+
+    <!-- BARRA SUPERIOR / CABECERA -->
+    <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-emerald-500 flex items-center justify-center font-bold text-xl shadow-lg shadow-sky-500/20">
+                    📈
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+                        FinanzAI
+                    </h1>
+                    <p class="text-xs text-slate-400">Ahorro Patrimonial & Análisis para IA</p>
+                </div>
+            </div>
+
+            <!-- Navegación de pestañas -->
+            <nav class="flex items-center gap-2 bg-slate-800/80 p-1 rounded-xl border border-slate-700/60 overflow-x-auto">
+                <button onclick="switchTab('tab-markets')" id="btn-tab-markets" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all bg-sky-500 text-white shadow shrink-0">
+                    Mercados & Noticias
+                </button>
+                <button onclick="switchTab('tab-portfolio')" id="btn-tab-portfolio" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-400 hover:text-white shrink-0">
+                    Mi Cartera
+                </button>
+                <button onclick="switchTab('tab-school')" id="btn-tab-school" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-400 hover:text-white shrink-0">
+                    Escuela & Simuladores
+                </button>
+                <button onclick="switchTab('tab-ai-export')" id="btn-tab-ai-export" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-400 hover:text-white shrink-0">
+                    IA & Exportación
+                </button>
+            </nav>
+
+            <!-- Estado y Badge -->
+            <div class="hidden sm:flex items-center gap-3">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Base Local SQLite Activa
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- =================================================== -->
+        <!-- ZONA DE APRENDIZAJE: CONSEJOS & DICCIONARIO FINANCIERO -->
+        <!-- =================================================== -->
+        <section class="tip-card p-5 rounded-2xl relative overflow-hidden">
+            <!-- Selector de Modo de Aprendizaje -->
+            <div class="flex items-center justify-between border-b border-slate-800/80 pb-3 mb-3">
+                <div class="flex items-center gap-2">
+                    <button onclick="setLearningMode('tips')" id="btn-mode-tips" class="px-3 py-1 rounded-lg text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30 transition-all">
+                        💡 Consejos de Inversión
+                    </button>
+                    <button onclick="setLearningMode('glossary')" id="btn-mode-glossary" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-800/60 text-slate-400 hover:text-slate-200 border border-slate-700/60 transition-all">
+                        📖 Vocabulario & Conceptos
+                    </button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="openGlossaryModal()" class="text-xs text-sky-400 hover:text-sky-300 flex items-center gap-1 hover:underline">
+                        <span>🔍 Buscar en Diccionario</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Vista 1: Consejos de Inversión -->
+            <div id="view-tip-content" class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div class="space-y-1.5 flex-1">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30" id="tip-category">
+                            Cargando consejo...
+                        </span>
+                        <span class="text-xs text-slate-500" id="tip-author"></span>
+                    </div>
+                    <blockquote class="text-base sm:text-lg font-medium text-slate-100 italic" id="tip-quote">
+                        "Cargando sabiduría de inversión..."
+                    </blockquote>
+                    <p class="text-xs sm:text-sm text-slate-400" id="tip-explanation"></p>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 self-end md:self-center">
+                    <button onclick="fetchNextTip()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition-all flex items-center gap-2 shadow hover:shadow-sky-500/10">
+                        <span>🔄 Siguiente consejo</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Vista 2: Glosario y Vocabulario Financiero -->
+            <div id="view-glossary-content" class="hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div class="space-y-2 flex-1">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" id="term-category">
+                            Concepto
+                        </span>
+                        <h3 class="text-base sm:text-lg font-bold text-white tracking-tight" id="term-name">
+                            Cargando término...
+                        </h3>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed" id="term-definition"></p>
+                    <div class="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-xs text-slate-400 flex items-start gap-2">
+                        <span class="text-amber-400 shrink-0">💡</span>
+                        <span id="term-example"></span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0 self-end md:self-center">
+                    <button onclick="fetchNextTerm()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition-all flex items-center gap-2 shadow hover:shadow-emerald-500/10">
+                        <span>🔄 Siguiente concepto</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PESTAÑA 1: MERCADOS, GRÁFICO & NOTICIAS    -->
+        <!-- ========================================== -->
+        <section id="tab-markets" class="tab-content active space-y-6">
+            <!-- Barra de Activos Seguidos (Watchlist) -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" id="watchlist-cards">
+                <!-- Se llena dinámicamente con JS -->
+                <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 animate-pulse text-xs text-slate-500">
+                    Cargando cotizaciones...
+                </div>
+            </div>
+
+            <!-- Gráfico y Panel de Noticias Correlacionadas -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Columna Izquierda (Gráfico de Cotización) -->
+                <div class="lg:col-span-2 bg-slate-900/80 p-5 rounded-2xl border border-slate-800 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h2 class="text-xl font-bold tracking-tight" id="chart-ticker-name">VWCE.DE</h2>
+                                <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300" id="chart-asset-type">ETF Global</span>
+                                <button onclick="openAssetDetailModal(currentTicker)" class="ml-2 px-2.5 py-1 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30 text-xs font-medium flex items-center gap-1.5 transition-all shadow-sm">
+                                    <span>ℹ️ ¿Qué es este activo?</span>
+                                </button>
+                            </div>
+                            <p class="text-xs text-slate-400" id="chart-ticker-desc">Vanguard FTSE All-World UCITS ETF</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <a id="btn-google-search" href="https://www.google.com/search?q=VWCE+bolsa" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+                                <span>🌐 Google</span>
+                            </a>
+                            <div class="h-4 w-px bg-slate-800 hidden sm:block"></div>
+                            <button onclick="changeChartPeriod('6mo')" class="period-btn px-2.5 py-1 text-xs rounded-lg bg-slate-800 text-slate-400 hover:text-white" data-p="6mo">6M</button>
+                            <button onclick="changeChartPeriod('1y')" class="period-btn px-2.5 py-1 text-xs rounded-lg bg-sky-500 text-white font-semibold" data-p="1y">1A</button>
+                            <button onclick="changeChartPeriod('5y')" class="period-btn px-2.5 py-1 text-xs rounded-lg bg-slate-800 text-slate-400 hover:text-white" data-p="5y">5A</button>
+                            <button onclick="changeChartPeriod('10y')" class="period-btn px-2.5 py-1 text-xs rounded-lg bg-slate-800 text-slate-400 hover:text-white" data-p="10y">10A</button>
+                            <button onclick="changeChartPeriod('max')" class="period-btn px-2.5 py-1 text-xs rounded-lg bg-slate-800 text-slate-400 hover:text-white" data-p="max">Máx (Histórico)</button>
+                        </div>
+                    </div>
+
+                    <!-- Lienzo de Chart.js -->
+                    <div class="relative h-72 sm:h-80 w-full">
+                        <canvas id="marketChart"></canvas>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-800/60">
+                        <div class="flex items-center gap-4">
+                            <span class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded-full bg-sky-500 inline-block"></span> Cotización
+                            </span>
+                            <span class="flex items-center gap-1.5">
+                                <span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span> Caída notable (≥ 2.5%)
+                            </span>
+                        </div>
+                        <span class="text-slate-500 italic">Haz clic en cualquier punto del gráfico para ver noticias de esa fecha</span>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Correlación de Noticias por Fecha -->
+                <div class="bg-slate-900/80 p-5 rounded-2xl border border-slate-800 space-y-4 flex flex-col">
+                    <div class="border-b border-slate-800/80 pb-3 flex items-center justify-between">
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-200">📰 Noticias & Motivos de Caída</h3>
+                            <p class="text-xs text-slate-400" id="news-subtitle">Noticias relevantes del activo</p>
+                        </div>
+                        <button onclick="refreshCurrentNews()" title="Actualizar noticias del mercado" class="text-xs p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+                            🔄
+                        </button>
+                    </div>
+
+                    <!-- Buscador manual de fecha -->
+                    <div class="flex items-center gap-2">
+                        <input type="date" id="news-date-input" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 flex-1 focus:outline-none focus:border-sky-500">
+                        <button onclick="searchNewsByDate()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-xs font-medium">
+                            Buscar
+                        </button>
+                    </div>
+
+                    <!-- Lista de Noticias -->
+                    <div class="flex-1 overflow-y-auto space-y-3 max-h-80 pr-1" id="news-list-container">
+                        <div class="text-center py-8 text-xs text-slate-500">
+                            Cargando noticias de mercado...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Buscador Inteligente de Empresas y Tickers para Novatos -->
+            <div class="bg-slate-900/60 p-5 rounded-2xl border border-slate-800 space-y-3 relative">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                            <span>🔍 Buscador de Acciones y ETFs</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Acepta Códigos ISIN</span>
+                        </h3>
+                        <p class="text-xs text-slate-400">Pega el código ISIN de Trade Republic (ej: <code>IE00BK5BQT80</code>) o escribe el nombre de cualquier empresa o índice.</p>
+                    </div>
+                    <button onclick="toggleManualAssetForm()" class="text-xs text-slate-400 hover:text-slate-200 hover:underline">
+                        ➕ Entrada manual por Ticker
+                    </button>
+                </div>
+
+                <!-- Input de búsqueda en vivo -->
+                <div class="relative">
+                    <input type="text" id="market-search-input" oninput="handleMarketSearch()" placeholder="Pega un ISIN de Trade Republic (ej: IE00BK5BQT80) o escribe un nombre (ej: Apple, S&P 500, Coca Cola)..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500 transition-all shadow-inner">
+                    <span id="search-spinner" class="absolute right-3.5 top-2.5 text-xs text-slate-500 hidden">⏳ Buscando...</span>
+
+                    <!-- Dropdown de resultados en vivo -->
+                    <div id="market-search-dropdown" class="hidden absolute top-full left-0 right-0 mt-2 bg-slate-900 border border-slate-700/80 rounded-xl shadow-2xl z-40 max-h-64 overflow-y-auto divide-y divide-slate-800">
+                    </div>
+                </div>
+
+                <!-- Formulario manual colapsable para usuarios avanzados -->
+                <form id="manual-asset-form" onsubmit="handleAddNewAsset(event)" class="hidden pt-3 border-t border-slate-800/80 flex items-center gap-2 flex-wrap text-xs">
+                    <span class="text-slate-400">Manual:</span>
+                    <input type="text" id="new-ticker-input" placeholder="Ticker (ej. VOO)" class="uppercase px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-sky-500 w-28">
+                    <input type="text" id="new-name-input" placeholder="Nombre completo" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-sky-500 w-44">
+                    <select id="new-type-input" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-200">
+                        <option value="ETF">ETF</option>
+                        <option value="Acción">Acción</option>
+                        <option value="Índice">Índice</option>
+                    </select>
+                    <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">
+                        + Añadir
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PESTAÑA 2: MI CARTERA (REGISTRO PERSONAL & SIMULACIONES) -->
+        <!-- ========================================== -->
+        <section id="tab-portfolio" class="tab-content space-y-6">
+            <!-- Aviso de Privacidad, Seguridad y Zona de Control -->
+            <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl">🔒</span>
+                    <div>
+                        <h4 class="font-bold text-slate-100 flex items-center gap-2">
+                            <span>Registro Contable 100% Privado, Local y Offline</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Modo Seguro</span>
+                        </h4>
+                        <p class="text-slate-400">Tus datos nunca salen de tu ordenador. Sin contraseñas bancarias ni órdenes reales: tú tienes el control absoluto de tus apuntes y pruebas.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 self-end md:self-center">
+                    <button onclick="openSimulationModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow-md shadow-purple-500/20 transition-all">
+                        <span>🧪 Simular Compra</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Selector de Modo de Cartera (Real / Combinada / Simulada) -->
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-slate-900/90 p-3 rounded-2xl border border-slate-800">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs text-slate-400 font-medium ml-1">Vista de Cartera:</span>
+                    <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 text-xs">
+                        <button onclick="setPortfolioMode('real')" id="btn-pmode-real" class="px-3 py-1.5 rounded-lg font-medium transition-all bg-sky-500 text-white shadow flex items-center gap-1.5">
+                            <span>💼 Cartera Real</span>
+                            <span id="badge-real-count" class="px-1.5 py-0.2 rounded-full bg-sky-600 text-[10px] font-bold">0</span>
+                        </button>
+                        <button onclick="setPortfolioMode('all')" id="btn-pmode-all" class="px-3 py-1.5 rounded-lg font-medium transition-all text-slate-400 hover:text-white flex items-center gap-1.5">
+                            <span>🧪 Combinada (Real + Simulada)</span>
+                        </button>
+                        <button onclick="setPortfolioMode('simulated')" id="btn-pmode-simulated" class="px-3 py-1.5 rounded-lg font-medium transition-all text-slate-400 hover:text-white flex items-center gap-1.5">
+                            <span>🔬 Solo Simulaciones</span>
+                            <span id="badge-sim-count" class="px-1.5 py-0.2 rounded-full bg-purple-900/80 text-purple-300 text-[10px] font-bold">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="openClearModal('simulated')" id="btn-clear-sims-quick" class="hidden px-2.5 py-1.5 rounded-xl bg-purple-950/40 hover:bg-purple-900/60 border border-purple-800/40 text-purple-300 text-xs transition-colors flex items-center gap-1">
+                        <span>🗑️ Limpiar Simulaciones</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Banner Informativo de Modo Simulado / Combinado -->
+            <div id="sim-mode-banner" class="hidden p-3.5 rounded-xl bg-purple-950/30 border border-purple-500/30 text-xs text-purple-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 animate-fadeIn">
+                <div class="flex items-center gap-2">
+                    <span class="text-base">🧪</span>
+                    <span id="sim-mode-banner-text">Estás visualizando compras simuladas de prueba. Puedes experimentar sin riesgo alguno.</span>
+                </div>
+                <button onclick="setPortfolioMode('real')" class="text-xs text-purple-300 hover:text-white underline font-semibold shrink-0">
+                    Volver a Cartera Real ➔
+                </button>
+            </div>
+
+            <!-- Tarjetas de Métricas Globales (KPIs) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                    <span class="text-xs text-slate-400 font-medium" id="kpi-invested-label">Total Aportado (Coste)</span>
+                    <div class="text-2xl font-bold mono-num mt-1 text-slate-100" id="kpi-invested">0.00 €</div>
+                    <span class="text-[11px] text-slate-500" id="kpi-invested-desc">Dinero invertido en la vista activa</span>
+                </div>
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                    <span class="text-xs text-slate-400 font-medium">Valor Actual de Mercado</span>
+                    <div class="text-2xl font-bold mono-num mt-1 text-sky-400" id="kpi-current-val">0.00 €</div>
+                    <span class="text-[11px] text-slate-500">Valor a precios de mercado actuales</span>
+                </div>
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                    <span class="text-xs text-slate-400 font-medium">Ganancia / Pérdida Neta</span>
+                    <div class="text-2xl font-bold mono-num mt-1 text-slate-100" id="kpi-profit">0.00 € (0.0%)</div>
+                    <span class="text-[11px] text-slate-500">Rentabilidad acumulada estimada</span>
+                </div>
+                <div class="p-5 rounded-2xl bg-slate-900 border border-slate-800">
+                    <span class="text-xs text-slate-400 font-medium">Comisiones Totales</span>
+                    <div class="text-2xl font-bold mono-num mt-1 text-amber-400" id="kpi-fees">0.00 €</div>
+                    <span class="text-[11px] text-slate-500">Gastos y comisiones registradas</span>
+                </div>
+            </div>
+
+            <!-- Gráfico de Diversificación & Formulario de Operación -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Donut de Asset Allocation -->
+                <div class="bg-slate-900/80 p-5 rounded-2xl border border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-sm text-slate-200">🥧 Diversificación (Asset Allocation)</h3>
+                        <span id="allocation-mode-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20">Real</span>
+                    </div>
+                    <p class="text-xs text-slate-400">Distribución de tu patrimonio para evitar concentración de riesgo.</p>
+                    <div class="relative h-64 flex items-center justify-center">
+                        <canvas id="allocationChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Formulario Rápido de Registro (Real o Simulado) -->
+                <div class="lg:col-span-2 bg-slate-900/80 p-5 rounded-2xl border border-slate-800 space-y-4">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-200 flex items-center gap-2">
+                                <span>➕ Registrar Operación en Cartera</span>
+                            </h3>
+                            <p class="text-xs text-slate-400">Apunta tus compras reales o añade compras simuladas para comprobar sus resultados.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="openSimulationModal()" class="px-2.5 py-1 rounded-lg bg-purple-950/40 hover:bg-purple-900/60 border border-purple-800/40 text-purple-300 text-xs font-medium flex items-center gap-1 transition-colors">
+                                <span>🧪 Abrir Simulador What-If</span>
+                            </button>
+                            <label class="cursor-pointer px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 border border-slate-700">
+                                📥 Importar CSV
+                                <input type="file" id="csv-file-input" accept=".csv" onchange="handleCSVUpload(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Selector de Modalidad: Real vs Simulada -->
+                    <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+                        <span class="text-slate-400 font-medium">Entorno de la operación:</span>
+                        <label class="flex items-center gap-1.5 cursor-pointer text-slate-200">
+                            <input type="radio" name="tx-environment" value="0" checked onchange="toggleTxEnvironment(0)" class="text-sky-500 focus:ring-0">
+                            <span>💼 Real (Mi dinero en Trade Republic / Bróker)</span>
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer text-purple-300 font-medium">
+                            <input type="radio" name="tx-environment" value="1" onchange="toggleTxEnvironment(1)" class="text-purple-500 focus:ring-0">
+                            <span>🧪 Compra Simulada (Prueba / What-If sin dinero real)</span>
+                        </label>
+                    </div>
+
+                    <form onsubmit="handleNewTransaction(event)" id="portfolio-tx-form" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs">
+                        <div>
+                            <label class="block text-slate-400 mb-1">Activo (Ticker)</label>
+                            <select id="tx-ticker" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200 focus:border-sky-500">
+                                <!-- Llenado dinámico -->
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Tipo de Operación</label>
+                            <select id="tx-type" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200">
+                                <option value="BUY">Compra (Aportación)</option>
+                                <option value="SELL">Venta (Extracción)</option>
+                                <option value="DIVIDEND">Dividendo cobrado</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Participaciones (Acciones/Títulos)</label>
+                            <input type="number" step="any" min="0.0001" id="tx-shares" required placeholder="ej. 1.5" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Precio Unitario (€ / $)</label>
+                            <input type="number" step="any" min="0.01" id="tx-price" required placeholder="ej. 115.40" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Comisión del Bróker (€)</label>
+                            <input type="number" step="any" min="0" value="0.0" id="tx-fees" placeholder="0.00" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Fecha de la Orden</label>
+                            <input type="date" id="tx-date" required class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Bróker Utilizado</label>
+                            <input type="text" id="tx-broker" value="Trade Republic" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-slate-400 mb-1">Notas / Motivo</label>
+                            <input type="text" id="tx-notes" placeholder="ej. Aportación periódica mensual o prueba de diversificación" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-slate-200">
+                        </div>
+                        <div class="sm:col-span-3 flex items-center justify-between pt-2">
+                            <span id="tx-env-hint" class="text-[11px] text-slate-500">Operación real: Se sumará a tus ahorros reales registrados.</span>
+                            <button type="submit" id="btn-submit-tx" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-semibold text-white transition-all shadow shadow-emerald-500/20">
+                                Guardar Operación en Cartera
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tabla de Posiciones Actuales -->
+            <div class="bg-slate-900/80 p-5 rounded-2xl border border-slate-800 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="font-bold text-sm text-slate-200">📑 Posiciones Abiertas y Rendimiento</h3>
+                        <p class="text-xs text-slate-400">Resumen consolidado según la vista seleccionada (real, combinada o simulaciones).</p>
+                    </div>
+                    <span id="holdings-count-badge" class="px-2.5 py-1 rounded-full bg-slate-800 text-xs text-slate-400 font-medium">0 activos</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead class="bg-slate-950/60 text-slate-400 uppercase font-semibold border-b border-slate-800">
+                            <tr>
+                                <th class="p-3">Activo</th>
+                                <th class="p-3">Tipo</th>
+                                <th class="p-3 text-right">Títulos</th>
+                                <th class="p-3 text-right">Precio Medio</th>
+                                <th class="p-3 text-right">Precio Actual</th>
+                                <th class="p-3 text-right">Coste Total</th>
+                                <th class="p-3 text-right">Valor Mercado</th>
+                                <th class="p-3 text-right">Ganancia / Pérdida</th>
+                                <th class="p-3 text-right">Peso (%)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="holdings-table-body" class="divide-y divide-slate-800/60">
+                            <tr>
+                                <td colspan="9" class="p-4 text-center text-slate-500">Aún no hay compras registradas en esta vista.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tabla de Historial Detallado de Operaciones con Filtros y Borrado con Múltiple Confirmación -->
+            <div class="bg-slate-900/80 p-5 rounded-2xl border border-slate-800 space-y-3">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
+                    <div>
+                        <h3 class="font-bold text-sm text-slate-200">📜 Historial de Operaciones Registradas</h3>
+                        <p class="text-xs text-slate-400">Listado completo de operaciones. Puedes filtrarlas o borrarlas con doble confirmación de seguridad.</p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <div class="inline-flex rounded-lg bg-slate-950 p-1 border border-slate-800 text-xs">
+                            <button onclick="filterTransactionHistory('all')" id="btn-txf-all" class="px-2.5 py-1 rounded-md bg-sky-500 text-white font-medium">
+                                Todas (<span id="tx-badge-all">0</span>)
+                            </button>
+                            <button onclick="filterTransactionHistory('real')" id="btn-txf-real" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white font-medium">
+                                Reales (<span id="tx-badge-real">0</span>)
+                            </button>
+                            <button onclick="filterTransactionHistory('simulated')" id="btn-txf-sim" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-white font-medium">
+                                Simuladas (<span id="tx-badge-sim">0</span>)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead class="bg-slate-950/60 text-slate-400 uppercase font-semibold border-b border-slate-800">
+                            <tr>
+                                <th class="p-3">Fecha</th>
+                                <th class="p-3">Activo</th>
+                                <th class="p-3">Tipo</th>
+                                <th class="p-3 text-center">Modalidad</th>
+                                <th class="p-3 text-right">Títulos</th>
+                                <th class="p-3 text-right">Precio Unit.</th>
+                                <th class="p-3 text-right">Coste Total</th>
+                                <th class="p-3 text-right">Comisión</th>
+                                <th class="p-3">Bróker</th>
+                                <th class="p-3">Notas / Origen</th>
+                                <th class="p-3 text-center">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactions-table-body" class="divide-y divide-slate-800/60">
+                            <tr>
+                                <td colspan="11" class="p-4 text-center text-slate-500">Cargando operaciones...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ============================================================== -->
+            <!-- ZONA DE PELIGRO: MANTENIMIENTO, VACIADO Y REINICIO DE DATOS   -->
+            <!-- ============================================================== -->
+            <div id="danger-zone-section" class="p-6 rounded-2xl bg-gradient-to-b from-red-950/25 via-slate-900 to-slate-900 border border-red-900/40 space-y-5 shadow-xl shadow-red-950/20">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-red-900/40 pb-4">
+                    <div class="flex items-start sm:items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 text-xl shrink-0">
+                            ⚠️
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h3 class="font-bold text-sm text-red-200">Zona de Peligro & Mantenimiento de Datos</h3>
+                                <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 border border-red-500/30">Acciones Críticas</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-0.5">Operaciones destructivas sobre tus datos locales. Incluyen doble confirmación obligatoria, verificación con la palabra DELETE y copia de seguridad previa automática.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Opción 1: Vaciar Cartera -->
+                    <div class="p-5 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-red-900/40 transition-colors flex flex-col justify-between space-y-4">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-lg">🗑️</span>
+                                    <h4 class="font-bold text-xs text-slate-100">Vaciar Operaciones de la Cartera</h4>
+                                </div>
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">Solo Operaciones</span>
+                            </div>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                Elimina todas las transacciones de compra y venta registradas (reales y simuladas). Tus posiciones, costes y rendimientos volverán a cero.
+                            </p>
+                            <div class="text-[11px] space-y-1 pt-1">
+                                <p class="text-emerald-400/90 flex items-center gap-1.5">✓ Conserva tu lista de seguimiento y activos personalizados.</p>
+                                <p class="text-emerald-400/90 flex items-center gap-1.5">✓ Conserva noticias archivadas e informes de IA.</p>
+                            </div>
+                        </div>
+                        <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between">
+                            <span class="text-[11px] text-emerald-400 flex items-center gap-1">💾 Copia previa activa</span>
+                            <button onclick="openClearModal('all')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-red-950/60 border border-slate-700 hover:border-red-800 text-slate-300 hover:text-red-200 font-semibold text-xs transition-all flex items-center gap-1.5 shadow-sm">
+                                <span>🗑️ Vaciar Cartera</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Opción 2: Reset Completo de Base de Datos -->
+                    <div class="p-5 rounded-xl bg-slate-950/70 border border-red-900/30 hover:border-red-700/50 transition-colors flex flex-col justify-between space-y-4">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-lg">🚨</span>
+                                    <h4 class="font-bold text-xs text-red-200">Restablecer Base de Datos (Reset de Fábrica)</h4>
+                                </div>
+                                <span class="text-[10px] px-2 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/30 font-semibold">Reinicio Total</span>
+                            </div>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                Restablece completamente la base de datos local a su estado inicial de instalación. Borrado absoluto e irreversible de toda la información.
+                            </p>
+                            <div class="text-[11px] space-y-1 pt-1 text-red-400/90">
+                                <p class="flex items-center gap-1.5">✗ Elimina transacciones, activos agregados y caché.</p>
+                                <p class="flex items-center gap-1.5">✗ Elimina histórico de noticias e informes de IA.</p>
+                            </div>
+                        </div>
+                        <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between">
+                            <span class="text-[11px] text-emerald-400 flex items-center gap-1">💾 Copia previa activa</span>
+                            <button onclick="openResetDatabaseModal()" class="px-3.5 py-2 rounded-xl bg-red-950/60 hover:bg-red-900/80 border border-red-800 text-red-200 hover:text-white font-semibold text-xs transition-all flex items-center gap-1.5 shadow-md shadow-red-950/50">
+                                <span>🚨 Reset DB de Fábrica</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PESTAÑA 3: ASISTENTE IA & EXPORTACIÓN     -->
+        <!-- ========================================== -->
+        <section id="tab-ai-export" class="tab-content space-y-6">
+            <!-- Zona de Descarga / Exportación en 1 Clic -->
+            <div class="bg-slate-900/80 p-6 rounded-2xl border border-slate-800 space-y-4">
+                <div>
+                    <h3 class="text-base font-bold text-slate-100">📦 Exportar Datos (Tus datos son tuyos)</h3>
+                    <p class="text-xs text-slate-400">Descarga en cualquier momento tus registros para abrirlos en Excel o enviarlos donde quieras.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <a href="/api/database/backup" download class="p-4 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 transition-all block space-y-2 group">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xl">💾</span>
+                            <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">.DB (SQLite)</span>
+                        </div>
+                        <h4 class="font-semibold text-sm text-slate-200 group-hover:text-emerald-400">Copia de Seguridad Completa</h4>
+                        <p class="text-xs text-slate-500">Archivo de base de datos íntegro con todas tus tablas, histórico y configuración.</p>
+                    </a>
+
+                    <a href="/api/export/csv" download class="p-4 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 transition-all block space-y-2 group">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xl">📊</span>
+                            <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">.CSV</span>
+                        </div>
+                        <h4 class="font-semibold text-sm text-slate-200 group-hover:text-emerald-400">Descargar CSV de Operaciones</h4>
+                        <p class="text-xs text-slate-500">Historial de compras, ventas y comisiones listo para Excel o Google Sheets.</p>
+                    </a>
+
+                    <a href="/api/export/json" download class="p-4 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 transition-all block space-y-2 group">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xl">🗄️</span>
+                            <span class="text-xs px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 border border-sky-500/30">.JSON</span>
+                        </div>
+                        <h4 class="font-semibold text-sm text-slate-200 group-hover:text-sky-400">Descargar Snapshot JSON</h4>
+                        <p class="text-xs text-slate-500">Estructura completa de cartera, precios y noticias para programadores o scripts.</p>
+                    </a>
+
+                    <a href="/api/export/markdown" download class="p-4 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 transition-all block space-y-2 group">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xl">🤖</span>
+                            <span class="text-xs px-2 py-0.5 rounded bg-purple-500/20 text-purple-400 border border-purple-500/30">.MD (Prompt IA)</span>
+                        </div>
+                        <h4 class="font-semibold text-sm text-slate-200 group-hover:text-purple-400">Descargar Informe para IA</h4>
+                        <p class="text-xs text-slate-500">Documento formateado con preguntas listas para arrastrar a ChatGPT, Claude o Gemini.</p>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Panel de Análisis con IA -->
+            <div class="bg-slate-900/80 p-6 rounded-2xl border border-slate-800 space-y-5">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-100">🧠 Auditoría de Cartera con IA</h3>
+                        <p class="text-xs text-slate-400">Analiza diversificación, correlación de noticias y recomendaciones con principios Bogleheads.</p>
+                    </div>
+                    <button onclick="triggerAIAnalysis()" id="btn-run-ai" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-sky-600 hover:from-purple-500 hover:to-sky-500 font-semibold text-xs text-white transition-all shadow-lg shadow-purple-500/20 flex items-center gap-2">
+                        <span>✨ Ejecutar Análisis de IA</span>
+                    </button>
+                </div>
+
+                <!-- Pregunta personalizada opcional -->
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Pregunta específica para la IA (opcional):</label>
+                    <input type="text" id="ai-custom-prompt" placeholder="Ej: '¿Recomiendas aumentar mi posición en el ETF mundial este mes?'" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-purple-500">
+                </div>
+
+                <!-- Contenedor del Resultado de la IA -->
+                <div id="ai-result-box" class="hidden bg-slate-950 p-5 rounded-xl border border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                        <span class="text-xs font-semibold text-purple-400" id="ai-result-header">Informe Generado</span>
+                        <button onclick="copyAIText()" class="text-xs text-slate-400 hover:text-white px-2 py-1 rounded bg-slate-800">
+                            📋 Copiar texto
+                        </button>
+                    </div>
+                    <div id="ai-markdown-content" class="prose prose-invert prose-sm max-w-none text-slate-300 text-xs leading-relaxed space-y-2">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- PESTAÑA 4: ESCUELA DE FINANZAS INTERACTIVA -->
+        <!-- ========================================== -->
+        <section id="tab-school" class="tab-content space-y-6">
+            <!-- Cabecera de la Escuela -->
+            <div class="bg-gradient-to-r from-sky-950/40 via-slate-900 to-emerald-950/30 p-6 rounded-2xl border border-slate-800 space-y-3">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20">
+                            🎓 Laboratorio de Aprendizaje Práctico
+                        </span>
+                        <h2 class="text-xl font-bold text-slate-100 tracking-tight mt-1.5">
+                            Escuela del Inversor Inteligente
+                        </h2>
+                        <p class="text-xs text-slate-400">
+                            Aprende experimentando con simuladores interactivos y escenarios reales. Aquí los errores son gratis; en el mercado real cuestan miles de euros.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Selector de Módulos Didácticos -->
+                <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80 overflow-x-auto">
+                    <button onclick="switchSchoolModule('sim-cards')" id="btn-mod-cards" class="school-mod-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-white shadow shrink-0">
+                        🃏 1. Tarjetas de Conceptos (Flashcards)
+                    </button>
+                    <button onclick="switchSchoolModule('sim-compound')" id="btn-mod-compound" class="school-mod-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-400 hover:text-white shrink-0">
+                        ⏳ 2. Máquina del Tiempo & Presets
+                    </button>
+                    <button onclick="switchSchoolModule('sim-crash')" id="btn-mod-crash" class="school-mod-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-400 hover:text-white shrink-0">
+                        📉 3. Test del Crash (6 Crisis Reales)
+                    </button>
+                    <button onclick="switchSchoolModule('sim-fees')" id="btn-mod-fees" class="school-mod-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-400 hover:text-white shrink-0">
+                        💸 4. El Ladrón de Comisiones (TER)
+                    </button>
+                    <button onclick="switchSchoolModule('sim-quiz')" id="btn-mod-quiz" class="school-mod-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-400 hover:text-white shrink-0">
+                        🎯 5. Desafío / Trivia (Banco de Retos)
+                    </button>
+                    <button onclick="switchSchoolModule('sim-sandbox')" id="btn-mod-sandbox" class="school-mod-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-400 hover:text-white shrink-0">
+                        🧪 6. Simulador What-If & DCA Sandbox
+                    </button>
+                </div>
+            </div>
+
+            <!-- MÓDULO 1: TARJETAS DE CONCEPTOS DIDÁCTICAS (FLASHCARDS 3D) -->
+            <div id="module-sim-cards" class="school-module space-y-5">
+                <div class="bg-slate-900/80 p-6 rounded-2xl border border-slate-800 space-y-4">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                        <div>
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">
+                                Aprende Jugando y Girando Tarjetas
+                            </span>
+                            <h3 class="text-base font-bold text-slate-100 mt-1">
+                                Tarjetas de Memoria Financiera (Flashcards)
+                            </h3>
+                            <p class="text-xs text-slate-400">
+                                Haz clic en la tarjeta para darle la vuelta y descubrir su definición y su ejemplo cotidiano.
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs text-slate-400 mono-num" id="flashcard-counter">Tarjeta 1 de 18</span>
+                        </div>
+                    </div>
+
+                    <!-- Filtro por Categorías -->
+                    <div class="flex items-center gap-2 overflow-x-auto text-xs pb-1">
+                        <button onclick="filterFlashcards('all')" class="fc-filter-btn px-2.5 py-1 rounded-lg bg-sky-500 text-white font-medium shrink-0" data-cat="all">Todas</button>
+                        <button onclick="filterFlashcards('básicos')" class="fc-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white shrink-0" data-cat="básicos">Conceptos Básicos</button>
+                        <button onclick="filterFlashcards('ratios')" class="fc-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white shrink-0" data-cat="ratios">Métricas & Ratios</button>
+                        <button onclick="filterFlashcards('psicología')" class="fc-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white shrink-0" data-cat="psicología">Psicología & Errores</button>
+                        <button onclick="filterFlashcards('estrategia')" class="fc-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white shrink-0" data-cat="estrategia">Estrategia & Fondos</button>
+                    </div>
+
+                    <!-- El Contenedor de la Tarjeta 3D -->
+                    <div class="flashcard-container max-w-xl mx-auto py-2">
+                        <div class="flashcard-inner" id="active-flashcard" onclick="flipActiveFlashcard()">
+                            <!-- Cara Frontal -->
+                            <div class="flashcard-front">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-semibold text-[11px]" id="fc-front-cat">
+                                        Vehículos de Inversión
+                                    </span>
+                                    <span class="text-slate-500 text-xs">🔄 Clic para girar</span>
+                                </div>
+                                <div class="my-auto py-6 space-y-2">
+                                    <div class="text-3xl">💡</div>
+                                    <h4 class="text-xl sm:text-2xl font-bold text-white tracking-tight" id="fc-front-term">
+                                        ETF (Exchange Traded Fund)
+                                    </h4>
+                                    <p class="text-xs text-slate-400">¿Sabes qué es y para qué sirve?</p>
+                                </div>
+                                <div class="text-[11px] text-slate-500 flex items-center justify-center gap-1.5 pt-2 border-t border-slate-800">
+                                    <span>👆 Haz clic en cualquier parte de la tarjeta para ver la respuesta</span>
+                                </div>
+                            </div>
+
+                            <!-- Cara Posterior -->
+                            <div class="flashcard-back text-left">
+                                <div class="flex items-center justify-between text-xs border-b border-sky-500/20 pb-2">
+                                    <span class="font-bold text-sky-400" id="fc-back-term">ETF (Exchange Traded Fund)</span>
+                                    <span class="text-slate-400 text-[11px]">🔄 Clic para volver</span>
+                                </div>
+                                <div class="py-3 space-y-3">
+                                    <p class="text-xs sm:text-sm text-slate-200 leading-relaxed" id="fc-back-def">
+                                        Cesta de cientos o miles de empresas que cotiza en bolsa en una sola participación.
+                                    </p>
+                                    <div class="p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-300 flex items-start gap-2">
+                                        <span class="text-amber-400 text-sm shrink-0">💡</span>
+                                        <div>
+                                            <strong class="text-amber-300 block mb-0.5">Ejemplo cotidiano:</strong>
+                                            <span id="fc-back-example">En lugar de comprar 500 acciones una por una, compras 1 participación de un ETF del S&P 500 y eres dueño de una pequeña fracción de todas.</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-[11px] text-sky-400/80 text-center pt-2 border-t border-sky-500/20">
+                                    <span>Volver a girar ↩️</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Controles de Navegación de Flashcards -->
+                    <div class="flex items-center justify-center gap-3 pt-2">
+                        <button onclick="prevFlashcard()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition-all flex items-center gap-1.5">
+                            <span>⬅️ Anterior</span>
+                        </button>
+                        <button onclick="flipActiveFlashcard()" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white shadow-md shadow-sky-500/20 flex items-center gap-1.5">
+                            <span>🔄 Girar Tarjeta</span>
+                        </button>
+                        <button onclick="nextFlashcard()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition-all flex items-center gap-1.5">
+                            <span>Siguiente ➡️</span>
+                        </button>
+                        <button onclick="randomFlashcard()" title="Tarjeta aleatoria" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">
+                            🎲
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MÓDULO 2: SIMULADOR DE INTERÉS COMPUESTO Y DCA -->
+            <div id="module-sim-compound" class="school-module hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Controles / Sliders -->
+                    <div class="bg-slate-900/80 p-5 rounded-2xl border border-slate-800 space-y-4">
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-200">🎛️ Parámetros de tu Ahorro</h3>
+                            <p class="text-xs text-slate-400">Comprueba cómo el tiempo multiplica tu esfuerzo mensual.</p>
+                        </div>
+
+                        <div class="space-y-4 text-xs">
+                            <div>
+                                <div class="flex justify-between text-slate-300 mb-1 font-medium">
+                                    <span>Capital Inicial:</span>
+                                    <span id="label-sim-initial" class="mono-num text-sky-400 font-bold">1.000 €</span>
+                                </div>
+                                <input type="range" id="sim-initial" min="0" max="25000" step="250" value="1000" oninput="updateCompoundSimulation()" class="w-full accent-sky-500">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-slate-300 mb-1 font-medium">
+                                    <span>Aportación Mensual (DCA):</span>
+                                    <span id="label-sim-monthly" class="mono-num text-sky-400 font-bold">150 € / mes</span>
+                                </div>
+                                <input type="range" id="sim-monthly" min="20" max="1500" step="10" value="150" oninput="updateCompoundSimulation()" class="w-full accent-sky-500">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-slate-300 mb-1 font-medium">
+                                    <span>Años de Inversión:</span>
+                                    <span id="label-sim-years" class="mono-num text-sky-400 font-bold">20 años</span>
+                                </div>
+                                <input type="range" id="sim-years" min="2" max="40" step="1" value="20" oninput="updateCompoundSimulation()" class="w-full accent-sky-500">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-slate-300 mb-1 font-medium">
+                                    <span>Rentabilidad Media Anual estimada:</span>
+                                    <span id="label-sim-return" class="mono-num text-emerald-400 font-bold">8.0%</span>
+                                </div>
+                                <input type="range" id="sim-return" min="2" max="14" step="0.5" value="8" oninput="updateCompoundSimulation()" class="w-full accent-emerald-500">
+                                <span class="text-[10px] text-slate-500 block mt-1">El MSCI World y S&P 500 han promediado históricamente ~8-10% anual a largo plazo.</span>
+                            </div>
+                        </div>
+
+                        <!-- Presets y Retos Didácticos -->
+                        <div class="pt-2 border-t border-slate-800">
+                            <span class="text-[11px] font-semibold text-slate-400 block mb-1.5">🎯 Retos Rápidos (Cargar Presets):</span>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button onclick="applyCompoundPreset(0, 90, 25, 8)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-700 transition-colors">☕ Reto del Café (90€/m x 25a)</button>
+                                <button onclick="applyCompoundPreset(500, 100, 30, 8)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-700 transition-colors">👶 Empezar Joven (100€/m x 30a)</button>
+                                <button onclick="applyCompoundPreset(2000, 300, 20, 8)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-700 transition-colors">🚀 Ahorrador Fuerte (300€/m x 20a)</button>
+                                <button onclick="applyCompoundPreset(5000, 500, 25, 8.5)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 border border-slate-700 transition-colors">🏖️ Jubilación Dorada (500€/m)</button>
+                            </div>
+                        </div>
+
+                        <!-- Resultados numéricos rápidos -->
+                        <div class="pt-3 border-t border-slate-800 space-y-2 text-xs">
+                            <div class="flex justify-between text-slate-400">
+                                <span>Puesto de tu bolsillo:</span>
+                                <span id="res-sim-invested" class="mono-num font-semibold text-slate-200">37.000 €</span>
+                            </div>
+                            <div class="flex justify-between text-slate-400">
+                                <span>Ganancia por Interés Compuesto:</span>
+                                <span id="res-sim-interest" class="mono-num font-semibold text-emerald-400">+51.340 €</span>
+                            </div>
+                            <div class="flex justify-between text-sm font-bold text-slate-100 pt-1 border-t border-slate-800/60">
+                                <span>Patrimonio Total:</span>
+                                <span id="res-sim-total" class="mono-num text-sky-400 text-base">88.340 €</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gráfico Evolutivo -->
+                    <div class="lg:col-span-2 bg-slate-900/80 p-5 rounded-2xl border border-slate-800 space-y-3 flex flex-col">
+                        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                            <div>
+                                <h3 class="font-bold text-sm text-slate-200">📈 El Crecimiento Exponencial en el Tiempo</h3>
+                                <p class="text-xs text-slate-400">Observa cómo la franja verde de beneficios supera por completo al dinero que tú pusiste.</p>
+                            </div>
+                        </div>
+                        <div class="relative flex-1 min-h-[300px] w-full">
+                            <canvas id="compoundChart"></canvas>
+                        </div>
+                        <p class="text-[11px] text-slate-400 italic pt-2 border-t border-slate-800/60">
+                            💡 <strong>Lección clave:</strong> En los primeros 5 años parece que avanza despacio. A partir del año 10, los beneficios generados cada año superan a todo lo que tú ahorras mensualmente.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MÓDULO 2: TEST DEL CRASH BURSÁTIL (PSICOLOGÍA BAJO FUEGO) -->
+            <div id="module-sim-crash" class="school-module hidden space-y-5">
+                <div class="bg-slate-900/80 p-6 rounded-2xl border border-slate-800 space-y-5">
+                    <div class="border-b border-slate-800 pb-3">
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded bg-red-500/10 text-red-400 border border-red-500/20">
+                            Simulación de Estrés Emocional
+                        </span>
+                        <h3 class="text-base font-bold text-slate-100 mt-1">
+                            ¿Qué harías si el mercado se hunde un 35% mañana?
+                        </h3>
+                        <p class="text-xs text-slate-400">
+                            El 90% de los principiantes pierden dinero no por culpa de las empresas, sino por tomar decisiones emocionales en momentos de pánico.
+                        </p>
+                    </div>
+
+                    <!-- Selector de Crisis Histórica (6 Escenarios Reales) -->
+                    <div class="flex items-center gap-2 flex-wrap text-xs">
+                        <span class="text-slate-400 font-semibold">Elige el escenario histórico:</span>
+                        <button onclick="selectCrashScenario('covid')" id="btn-crash-covid" class="crash-scen-btn px-3 py-1 rounded-lg bg-sky-500 text-white font-semibold">
+                            🦠 COVID-19 (2020: -34%)
+                        </button>
+                        <button onclick="selectCrashScenario('2008')" id="btn-crash-2008" class="crash-scen-btn px-3 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white">
+                            🏚️ Crisis Subprime (2008: -50%)
+                        </button>
+                        <button onclick="selectCrashScenario('dotcom')" id="btn-crash-dotcom" class="crash-scen-btn px-3 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white">
+                            🎈 Burbuja .com (2000: -78%)
+                        </button>
+                        <button onclick="selectCrashScenario('2022')" id="btn-crash-2022" class="crash-scen-btn px-3 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white">
+                            📉 Tipos e Inflación (2022: -22%)
+                        </button>
+                        <button onclick="selectCrashScenario('meme')" id="btn-crash-meme" class="crash-scen-btn px-3 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white">
+                            ⚠️ La Trampa del 'Chicharro' (-92%)
+                        </button>
+                        <button onclick="selectCrashScenario('blackmonday')" id="btn-crash-blackmonday" class="crash-scen-btn px-3 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white">
+                            ⚡ Lunes Negro 1987 (-22.6% en 1 día)
+                        </button>
+                    </div>
+
+                    <!-- Situación Simulada -->
+                    <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs">
+                        <div class="flex items-center justify-between text-slate-300">
+                            <span>Estado inicial de tu cartera:</span>
+                            <span class="font-bold mono-num text-slate-100">10.000 € en ETF Mundial (VWCE)</span>
+                        </div>
+                        <div class="flex items-center justify-between text-red-400">
+                            <span>Valor en el punto de máximo pánico:</span>
+                            <span class="font-bold mono-num text-red-400" id="crash-scen-drop-value">6.600 € (-34.0%)</span>
+                        </div>
+                        <p class="text-slate-400 pt-1" id="crash-scen-narrative">
+                            Las noticias y la televisión repiten que los hospitales colapsan, los países se cierran y la economía mundial se derrumba sin precedentes. Todo está en rojo.
+                        </p>
+                    </div>
+
+                    <!-- Opciones de Decisión -->
+                    <div class="space-y-3">
+                        <h4 class="text-xs font-bold text-slate-300 uppercase tracking-wider">¿Cuál es tu reacción?</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <button onclick="evaluateCrashDecision('panic')" class="p-4 rounded-xl bg-slate-950 hover:bg-red-950/30 border border-slate-800 hover:border-red-500/50 text-left transition-all space-y-1.5 group">
+                                <div class="text-base font-bold text-red-400 flex items-center gap-2">
+                                    <span>🔴 Opción A</span>
+                                </div>
+                                <h5 class="font-semibold text-xs text-slate-200 group-hover:text-red-300">Vender todo a pérdidas</h5>
+                                <p class="text-[11px] text-slate-400">Rescatar los 6.600 € que quedan para evitar perderlo todo y esperar en efectivo a que las aguas se calmen.</p>
+                            </button>
+
+                            <button onclick="evaluateCrashDecision('dca')" class="p-4 rounded-xl bg-slate-950 hover:bg-sky-950/30 border border-slate-800 hover:border-sky-500/50 text-left transition-all space-y-1.5 group">
+                                <div class="text-base font-bold text-sky-400 flex items-center gap-2">
+                                    <span>🟡 Opción B</span>
+                                </div>
+                                <h5 class="font-semibold text-xs text-slate-200 group-hover:text-sky-300">Mantener el rumbo (DCA)</h5>
+                                <p class="text-[11px] text-slate-400">No mirar la aplicación cada hora, no vender ni un solo título y seguir aportando tus 150 € cada mes.</p>
+                            </button>
+
+                            <button onclick="evaluateCrashDecision('buy_more')" class="p-4 rounded-xl bg-slate-950 hover:bg-emerald-950/30 border border-slate-800 hover:border-emerald-500/50 text-left transition-all space-y-1.5 group">
+                                <div class="text-base font-bold text-emerald-400 flex items-center gap-2">
+                                    <span>🟢 Opción C</span>
+                                </div>
+                                <h5 class="font-semibold text-xs text-slate-200 group-hover:text-emerald-300">Comprar con rebajas</h5>
+                                <p class="text-[11px] text-slate-400">Aportar un extra de 1.000 € de tu fondo disponible aprovechando que las empresas líderes mundiales están a precio de saldo.</p>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Resultado Real de la Decisión -->
+                    <div id="crash-decision-result" class="hidden p-5 rounded-xl border space-y-2 text-xs">
+                        <!-- Llenado dinámico -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- MÓDULO 4: EL LADRÓN DE COMISIONES (TER) -->
+            <div id="module-sim-fees" class="school-module hidden space-y-5">
+                <div class="bg-slate-900/80 p-6 rounded-2xl border border-slate-800 space-y-5">
+                    <div>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                            El Coste Oculto que Nadie te Explica
+                        </span>
+                        <h3 class="text-base font-bold text-slate-100 mt-1">
+                            El Impacto de las Comisiones: ETF de Bajo Coste vs. Fondo de Banco
+                        </h3>
+                        <p class="text-xs text-slate-400">
+                            Mueve los controles para ver cuántos miles de euros le regalarías a un banco tradicional por el mismo dinero invertido.
+                        </p>
+                    </div>
+
+                    <!-- Controles interactivos de comisiones -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+                        <div>
+                            <div class="flex justify-between text-slate-300 mb-1">
+                                <span>Aportación mensual:</span>
+                                <span id="label-fee-monthly" class="mono-num text-sky-400 font-bold">150 €/m</span>
+                            </div>
+                            <input type="range" id="fee-monthly" min="50" max="1000" step="10" value="150" oninput="updateFeesSimulation()" class="w-full accent-sky-500">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-slate-300 mb-1">
+                                <span>Plazo en Años:</span>
+                                <span id="label-fee-years" class="mono-num text-sky-400 font-bold">25 años</span>
+                            </div>
+                            <input type="range" id="fee-years" min="5" max="35" step="1" value="25" oninput="updateFeesSimulation()" class="w-full accent-sky-500">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-slate-300 mb-1">
+                                <span>Comisión Banco (TER):</span>
+                                <span id="label-fee-bank-rate" class="mono-num text-red-400 font-bold">1.85%</span>
+                            </div>
+                            <input type="range" id="fee-bank-rate" min="1.0" max="2.5" step="0.05" value="1.85" oninput="updateFeesSimulation()" class="w-full accent-red-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                        <!-- Tarjeta ETF Bajo Coste -->
+                        <div class="p-5 rounded-xl bg-slate-950 border border-emerald-500/30 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-sm text-emerald-400">ETF Indexado Global (Vanguard / iShares)</span>
+                                <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold">TER: 0.22%</span>
+                            </div>
+                            <p class="text-slate-400 text-[11px]">Gestión pasiva automatizada sin intermediarios bancarios abusivos.</p>
+                            <div class="space-y-1.5 pt-2 border-t border-slate-800/80">
+                                <div class="flex justify-between text-slate-300">
+                                    <span>Patrimonio final acumulado:</span>
+                                    <span id="res-fee-etf-total" class="font-bold mono-num text-emerald-400 text-sm">114.280 €</span>
+                                </div>
+                                <div class="flex justify-between text-slate-400">
+                                    <span>Comisiones totales estimadas:</span>
+                                    <span id="res-fee-etf-cost" class="mono-num text-slate-300">~4.120 €</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tarjeta Fondo Banco Tradicional -->
+                        <div class="p-5 rounded-xl bg-slate-950 border border-red-500/30 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-sm text-red-400">Fondo de Banco Tradicional</span>
+                                <span id="badge-fee-bank-ter" class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 text-[10px] font-semibold">TER: 1.85%</span>
+                            </div>
+                            <p class="text-slate-400 text-[11px]">Gestión 'activa' con altas comisiones de depósito y comercialización.</p>
+                            <div class="space-y-1.5 pt-2 border-t border-slate-800/80">
+                                <div class="flex justify-between text-slate-300">
+                                    <span>Patrimonio final acumulado:</span>
+                                    <span id="res-fee-bank-total" class="font-bold mono-num text-red-400 text-sm">82.150 €</span>
+                                </div>
+                                <div class="flex justify-between text-slate-400">
+                                    <span>Comisiones que se quedó el banco:</span>
+                                    <span id="res-fee-bank-cost" class="mono-num text-red-300 font-semibold">~36.250 €</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Veredicto Visual -->
+                    <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 flex items-start gap-3">
+                        <span class="text-2xl">⚠️</span>
+                        <div>
+                            <strong class="font-semibold text-amber-300" id="res-fee-lost-summary">¡El banco tradicional se habría quedado con más de 32.000 € de tu dinero!</strong>
+                            <p class="text-[11px] text-amber-200/80 mt-0.5">
+                                Esa diferencia no es magia ni suerte: es pura matemática compuesta. Por eso elegir brókers baratos (como Trade Republic o MyInvestor) y ETFs con TER menor al 0.25% es la regla número uno de la inversión inteligente.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MÓDULO 4: DESAFÍO / QUIZ DEL INVERSOR -->
+            <div id="module-sim-quiz" class="school-module hidden space-y-5">
+                <div class="bg-slate-900/80 p-6 rounded-2xl border border-slate-800 space-y-5">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <div>
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                                Desafío Interactivo
+                            </span>
+                            <h3 class="text-base font-bold text-slate-100 mt-1">
+                                Test de Sabiduría Financiera para Principiantes
+                            </h3>
+                            <p class="text-xs text-slate-400">Ponte a prueba con las situaciones cotidianas donde los novatos suelen tropezar.</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs text-slate-400">Puntuación:</span>
+                            <div class="text-lg font-bold mono-num text-purple-400" id="quiz-score-badge">0 / 5</div>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta de Pregunta Actual -->
+                    <div class="p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-4" id="quiz-card-container">
+                        <div class="flex items-center justify-between text-xs text-slate-500">
+                            <span id="quiz-question-number">Pregunta 1 de 5</span>
+                            <span id="quiz-topic-badge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">Matemáticas Bursátiles</span>
+                        </div>
+                        <h4 class="text-sm sm:text-base font-bold text-slate-100" id="quiz-question-text">
+                            Si una acción cae un 50% de precio, ¿qué porcentaje debe subir para volver a su valor inicial?
+                        </h4>
+
+                        <!-- Opciones -->
+                        <div class="space-y-2" id="quiz-options-container">
+                            <!-- Opciones generadas dinámicamente -->
+                        </div>
+
+                        <!-- Explicación Didáctica -->
+                        <div id="quiz-feedback-box" class="hidden p-3.5 rounded-xl border text-xs leading-relaxed space-y-1">
+                        </div>
+
+                        <!-- Botón Siguiente -->
+                        <div class="flex justify-end pt-2">
+                            <button onclick="nextQuizQuestion()" id="btn-quiz-next" class="hidden px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-xs shadow-md">
+                                Siguiente Reto ➔
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MÓDULO 6: SIMULADOR DE COMPRA & DCA WHAT-IF (SANDBOX EDUCATIVO) -->
+            <div id="module-sim-sandbox" class="school-module hidden space-y-5">
+                <div class="bg-slate-900/80 p-6 rounded-2xl border border-slate-800 space-y-4">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                        <div>
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                                Laboratorio de Pruebas Financieras
+                            </span>
+                            <h3 class="text-base font-bold text-slate-100 mt-1 flex items-center gap-2">
+                                <span>🧪 Simulador de Compras & Calculadora What-If</span>
+                            </h3>
+                            <p class="text-xs text-slate-400">
+                                Pon a prueba decisiones de inversión sin riesgo. Comprueba cómo varía tu precio medio ponderado (DCA), el peso en tu cartera y simula escenarios alcistas y bajistas antes de mover un solo euro.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Formulario del Simulador Escuela -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs">
+                        <div>
+                            <label class="block text-slate-400 mb-1">Activo a simular</label>
+                            <select id="school-sim-ticker" onchange="runSchoolSimulation()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200">
+                                <!-- Llenado dinámico -->
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Modo de Aportación</label>
+                            <select id="school-sim-mode" onchange="toggleSchoolSimInputMode()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200">
+                                <option value="amount">Por Importe en Euros (€)</option>
+                                <option value="shares">Por Número de Títulos</option>
+                            </select>
+                        </div>
+                        <div id="school-sim-amount-container">
+                            <label class="block text-slate-400 mb-1">Importe a Invertir (€)</label>
+                            <input type="number" id="school-sim-amount" value="500" step="10" min="1" oninput="runSchoolSimulation()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200">
+                        </div>
+                        <div id="school-sim-shares-container" class="hidden">
+                            <label class="block text-slate-400 mb-1">Número de Títulos</label>
+                            <input type="number" id="school-sim-shares" value="5" step="any" min="0.0001" oninput="runSchoolSimulation()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Precio Unitario Estimado (€)</label>
+                            <input type="number" id="school-sim-price" step="any" min="0.01" oninput="runSchoolSimulation()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200">
+                        </div>
+                    </div>
+
+                    <!-- Resultados del Simulador Escuela -->
+                    <div id="school-sim-results" class="space-y-4">
+                        <!-- Tarjetas de Impacto Clave -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                                <span class="text-xs text-slate-400">Títulos & Coste Estimado</span>
+                                <div class="text-lg font-bold mono-num text-slate-100" id="school-res-shares-cost">--</div>
+                                <span class="text-[11px] text-slate-500" id="school-res-unit-price">--</span>
+                            </div>
+                            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                                <span class="text-xs text-slate-400">Impacto en Precio Medio (DCA)</span>
+                                <div class="text-lg font-bold mono-num" id="school-res-avg-price">--</div>
+                                <span class="text-[11px]" id="school-res-avg-shift">--</span>
+                            </div>
+                            <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                                <span class="text-xs text-slate-400">Nuevo Peso en Cartera</span>
+                                <div class="text-lg font-bold mono-num text-sky-400" id="school-res-allocation">--</div>
+                                <span class="text-[11px] text-slate-500" id="school-res-allocation-shift">--</span>
+                            </div>
+                        </div>
+
+                        <!-- Matriz de Sensibilidad de Escenarios -->
+                        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+                            <h4 class="text-xs font-bold text-slate-300">📊 Matriz What-If: ¿Qué pasaría con tu dinero ante variaciones del mercado?</h4>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-xs text-slate-300">
+                                    <thead class="bg-slate-900 text-slate-400 font-semibold border-b border-slate-800">
+                                        <tr>
+                                            <th class="p-2.5">Escenario</th>
+                                            <th class="p-2.5">Precio Objetivo</th>
+                                            <th class="p-2.5">Valor Estimado</th>
+                                            <th class="p-2.5">Ganancia / Pérdida Temporal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="school-sim-scenarios-body" class="divide-y divide-slate-800/60">
+                                        <!-- Filas dinámicas -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Proyecciones de Interés Compuesto -->
+                        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+                            <h4 class="text-xs font-bold text-slate-300">⏳ Proyección a Largo Plazo (Crecimiento Histórico Compuesto al 7% anual)</h4>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs" id="school-sim-compounds-grid">
+                                <!-- Tarjetas de plazos -->
+                            </div>
+                        </div>
+
+                        <!-- Botón de acción: Guardar como compra simulada en cartera -->
+                        <div class="flex items-center justify-between p-4 rounded-xl bg-purple-950/30 border border-purple-500/30 text-xs">
+                            <span class="text-purple-300">¿Te convence este escenario? Puedes guardarlo como compra simulada para seguir su evolución real en tu cartera.</span>
+                            <button onclick="saveSchoolSimAsTx()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 font-semibold text-white shadow shadow-purple-500/20 shrink-0">
+                                💾 Guardar como Compra Simulada
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer sencillo -->
+    <footer class="border-t border-slate-800/60 py-6 text-center text-xs text-slate-500">
+        FinanzAI • Herramienta de Ahorro y Análisis a Largo Plazo • SQLite Local & Contenedor Docker
+    </footer>
+
+    <!-- MODAL: DICCIONARIO FINANCIERO COMPLETO -->
+    <div id="glossary-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Cabecera del Modal -->
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-base text-slate-100 flex items-center gap-2">
+                        <span>📖 Diccionario del Inversor Novato</span>
+                    </h3>
+                    <p class="text-xs text-slate-400">Conceptos y vocabulario clave explicados sin rodeos con ejemplos cotidianos.</p>
+                </div>
+                <button onclick="closeGlossaryModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center text-lg">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Buscador -->
+            <div class="p-4 border-b border-slate-800/60 bg-slate-950/40">
+                <input type="text" id="glossary-search-input" oninput="handleGlossarySearch()" placeholder="Buscar concepto (ej: ETF, DCA, PER, Volatilidad, Dividendo)..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-sky-500">
+            </div>
+
+            <!-- Lista de Términos -->
+            <div class="flex-1 overflow-y-auto p-5 space-y-4" id="glossary-modal-list">
+                <!-- Se llena con JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: FICHA DIDÁCTICA DEL ACTIVO (QUÉ ES ESTE ACTIVO) -->
+    <div id="asset-detail-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Cabecera del Modal -->
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/90">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-400 border border-sky-500/20 flex items-center justify-center font-bold text-lg">
+                        ℹ️
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-bold text-lg text-slate-100" id="detail-ticker">--</h3>
+                            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-medium" id="detail-sector">--</span>
+                        </div>
+                        <p class="text-xs text-slate-400" id="detail-name">Cargando información...</p>
+                    </div>
+                </div>
+                <button onclick="closeAssetDetailModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center text-lg">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Contenido con scroll -->
+            <div class="flex-1 overflow-y-auto p-5 space-y-5 text-xs">
+                <!-- 1. Explicación del Negocio / Fondo -->
+                <div class="space-y-2">
+                    <h4 class="font-bold text-slate-200 text-sm flex items-center gap-1.5">
+                        <span>🏢 ¿A qué se dedica y qué hace exactamente?</span>
+                    </h4>
+                    <p class="text-slate-300 leading-relaxed bg-slate-950/60 p-4 rounded-xl border border-slate-800" id="detail-summary">
+                        Cargando explicación del activo...
+                    </p>
+                </div>
+
+                <!-- 2. Ratios Financieros Explicados para Novatos -->
+                <div class="space-y-2.5">
+                    <h4 class="font-bold text-slate-200 text-sm flex items-center gap-1.5">
+                        <span>📊 Métricas Clave Explicadas para Principiantes</span>
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="detail-metrics-grid">
+                        <!-- Se llena con JS -->
+                    </div>
+                </div>
+
+                <!-- 3. Enlaces Externos de Investigación -->
+                <div class="space-y-2 pt-2 border-t border-slate-800">
+                    <span class="font-semibold text-slate-400 block">Investigación Externa en un Clic:</span>
+                    <div class="flex flex-wrap items-center gap-2" id="detail-external-links">
+                        <!-- Botones dinámicos a Google, Yahoo, etc. -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pie del Modal -->
+            <div class="p-4 border-t border-slate-800 bg-slate-950/60 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] text-slate-500">¿Quieres probar o registrar este activo?</span>
+                <div class="flex items-center gap-2">
+                    <button onclick="openSimulationModalFromDetail()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-medium text-xs flex items-center gap-1.5 transition-colors shadow-md shadow-purple-500/20">
+                        🧪 Simular compra en Sandbox
+                    </button>
+                    <button onclick="selectForPurchaseFromDetail()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium text-xs flex items-center gap-1.5 transition-colors">
+                        📝 Apunte manual
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 1: CONFIRMACIÓN MÚLTIPLE PARA BORRAR TRANSACCIÓN INDIVIDUAL -->
+    <!-- ============================================================== -->
+    <div id="modal-confirm-delete-tx" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-md flex flex-col shadow-2xl overflow-hidden animate-fadeIn">
+            <!-- Cabecera -->
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/40">
+                <div class="flex items-center gap-2 text-amber-400 font-bold text-sm">
+                    <span class="text-base">⚠️</span>
+                    <span>Confirmar Eliminación de Operación</span>
+                </div>
+                <button onclick="closeDeleteTxModal()" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center text-sm">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Contenido -->
+            <div class="p-5 space-y-4 text-xs">
+                <p class="text-slate-300">
+                    Estás a punto de eliminar de tu base de datos la siguiente operación financiera. Esta acción recalculará tus posiciones y ganancias.
+                </p>
+
+                <!-- Resumen de la Transacción -->
+                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5 mono-num text-[11px]" id="delete-tx-summary-box">
+                    <!-- Se llena con JS -->
+                </div>
+
+                <!-- Paso 1 de Seguridad: Casilla de Confirmación Obligatoria -->
+                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-200 flex items-start gap-2.5">
+                    <input type="checkbox" id="chk-confirm-delete-tx" onchange="validateDeleteTxBtn()" class="mt-0.5 rounded bg-slate-900 border-amber-500/40 text-amber-500 focus:ring-0">
+                    <label for="chk-confirm-delete-tx" class="cursor-pointer text-[11px] leading-tight select-none">
+                        <strong>Doble confirmación requerida:</strong> He revisado los datos de esta operación y confirmo que deseo borrarla definitivamente.
+                    </label>
+                </div>
+            </div>
+
+            <!-- Pie con Acciones -->
+            <div class="p-4 border-t border-slate-800 bg-slate-950/60 flex items-center justify-end gap-2 text-xs">
+                <button onclick="closeDeleteTxModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium transition-colors">
+                    Cancelar
+                </button>
+                <button id="btn-modal-delete-tx-confirm" disabled onclick="executeDeleteTransaction()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold shadow-md transition-all flex items-center gap-1.5">
+                    <span>🗑️ Eliminar Definitivamente</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 2: CONFIRMACIÓN MÚLTIPLE PARA VACIAR OPERACIONES (EN LOTE)-->
+    <!-- ============================================================== -->
+    <div id="modal-confirm-clear-txs" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-lg flex flex-col shadow-2xl overflow-hidden animate-fadeIn">
+            <!-- Cabecera -->
+            <div class="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/40">
+                <div class="flex items-center gap-2 text-red-400 font-bold text-sm">
+                    <span class="text-base">🗑️</span>
+                    <span id="clear-tx-modal-title">Vaciar Operaciones de la Cartera</span>
+                </div>
+                <button onclick="closeClearModal()" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center text-sm">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Contenido -->
+            <div class="p-5 space-y-4 text-xs">
+                <div id="clear-tx-warning-box" class="p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-200 leading-relaxed">
+                    <!-- Se llena dinámicamente según si borra solo simuladas o toda la cartera -->
+                </div>
+
+                <!-- Copia de Seguridad Previa (Activada por Defecto) -->
+                <div id="clear-tx-backup-container" class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30">
+                    <label class="flex items-start gap-2.5 cursor-pointer">
+                        <input type="checkbox" id="chk-backup-clear-tx" checked class="mt-0.5 rounded bg-slate-900 border-emerald-500/50 text-emerald-500 focus:ring-0">
+                        <div>
+                            <span class="text-emerald-300 font-semibold text-xs flex items-center gap-1.5">
+                                <span>💾 Descargar copia de seguridad previa</span>
+                                <span class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-medium">Recomendado por defecto</span>
+                            </span>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Se descargará un archivo de respaldo de tu base de datos (.db) antes de borrar para que no pierdas ningún dato. Desmarca la casilla si no deseas hacer la copia.</p>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Doble Confirmación de Seguridad Obligatoria -->
+                <div id="clear-tx-double-confirm-container" class="space-y-2.5 p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+                    <span class="text-[11px] font-bold text-slate-300 block mb-1">Doble confirmación de seguridad obligatoria:</span>
+                    <label class="flex items-start gap-2.5 cursor-pointer text-slate-300 text-[11px]">
+                        <input type="checkbox" id="chk-clear-tx-1" onchange="validateClearTxBtn()" class="mt-0.5 rounded bg-slate-900 border-slate-700 text-red-500 focus:ring-0">
+                        <span>1. Confirmo que comprendo que se eliminarán las operaciones registradas y las posiciones volverán a cero.</span>
+                    </label>
+                    <label class="flex items-start gap-2.5 cursor-pointer text-slate-300 text-[11px]">
+                        <input type="checkbox" id="chk-clear-tx-2" onchange="validateClearTxBtn()" class="mt-0.5 rounded bg-slate-900 border-slate-700 text-red-500 focus:ring-0">
+                        <span>2. Confirmo conscientemente que deseo proceder con la eliminación definitiva.</span>
+                    </label>
+                </div>
+
+                <!-- Input para confirmación estricta con palabra clave DELETE -->
+                <div id="clear-tx-input-container" class="space-y-1.5">
+                    <label class="block text-slate-300 font-medium text-[11px]">
+                        Para confirmar y desbloquear el borrado, escribe la palabra <strong class="text-red-400 font-mono tracking-wider">DELETE</strong>:
+                    </label>
+                    <input type="text" id="input-clear-confirm" oninput="validateClearTxBtn()" placeholder="Escribe DELETE..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-200 font-mono uppercase focus:outline-none focus:border-red-500">
+                </div>
+
+                <!-- Checkbox para modo de sólo simuladas -->
+                <div id="clear-tx-chk-container" class="hidden p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-200 flex items-start gap-2.5">
+                    <input type="checkbox" id="chk-confirm-clear-sims" onchange="validateClearTxBtn()" class="mt-0.5 rounded bg-slate-900 border-purple-500/40 text-purple-500 focus:ring-0">
+                    <label for="chk-confirm-clear-sims" class="cursor-pointer text-[11px] leading-tight select-none">
+                        Confirmo que deseo borrar todas las compras simuladas de prueba (las reales permanecerán intactas).
+                    </label>
+                </div>
+            </div>
+
+            <!-- Pie con Acciones -->
+            <div class="p-4 border-t border-slate-800 bg-slate-950/60 flex items-center justify-end gap-2 text-xs">
+                <button onclick="closeClearModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium transition-colors">
+                    Cancelar
+                </button>
+                <button id="btn-modal-clear-tx-confirm" disabled onclick="executeClearTransactions()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold shadow-md transition-all flex items-center gap-1.5">
+                    <span>🗑️ Confirmar y Vaciar</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 3: CONFIRMACIÓN MÚLTIPLE PARA RESET COMPLETO DE BASE DE DATOS -->
+    <!-- ============================================================== -->
+    <div id="modal-confirm-reset-db" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-red-500/30 rounded-2xl w-full max-w-lg flex flex-col shadow-2xl overflow-hidden animate-fadeIn">
+            <!-- Cabecera de Alerta Crítica -->
+            <div class="p-4 border-b border-red-500/20 flex items-center justify-between bg-red-950/40">
+                <div class="flex items-center gap-2 text-red-400 font-bold text-sm">
+                    <span class="text-lg">🚨</span>
+                    <span>Restablecimiento Completo de Base de Datos</span>
+                </div>
+                <button onclick="closeResetDatabaseModal()" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center text-sm">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Contenido -->
+            <div class="p-5 space-y-4 text-xs">
+                <div class="p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-200 leading-relaxed space-y-2">
+                    <strong class="text-red-300 block text-sm">⚠️ ¡ADVERTENCIA CRÍTICA DE BORRADO PERMANENTE!</strong>
+                    <p>Esta acción es totalmente destructiva e irreversible. Se eliminarán para siempre:</p>
+                    <ul class="list-disc list-inside space-y-1 text-slate-300 text-[11px]">
+                        <li>Todas las operaciones de la cartera (reales y simuladas).</li>
+                        <li>El histórico de precios en caché y archivo de noticias guardadas.</li>
+                        <li>Todos los informes y análisis generados con IA.</li>
+                        <li>Cualquier activo personalizado que hayas añadido manualmente.</li>
+                    </ul>
+                    <p class="text-[11px] text-slate-400 pt-1">
+                        La base de datos se restablecerá a su estado inicial de instalación (con los ETFs mundiales y consejos oficiales por defecto).
+                    </p>
+                </div>
+
+                <!-- Copia de Seguridad Previa (Activada por Defecto) -->
+                <div id="reset-db-backup-container" class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30">
+                    <label class="flex items-start gap-2.5 cursor-pointer">
+                        <input type="checkbox" id="chk-backup-reset-db" checked class="mt-0.5 rounded bg-slate-900 border-emerald-500/50 text-emerald-500 focus:ring-0">
+                        <div>
+                            <span class="text-emerald-300 font-semibold text-xs flex items-center gap-1.5">
+                                <span>💾 Descargar copia de seguridad previa</span>
+                                <span class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-medium">Recomendado por defecto</span>
+                            </span>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Se descargará un archivo .db idéntico con todos tus datos actuales antes de restablecer los valores de fábrica. Desmarca la casilla si no deseas hacer la copia.</p>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Doble Checkbox de Confirmación -->
+                <div class="space-y-2.5 p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+                    <span class="text-[11px] font-bold text-slate-300 block mb-1">Doble confirmación de seguridad obligatoria:</span>
+                    <label class="flex items-start gap-2.5 cursor-pointer text-slate-300 text-[11px]">
+                        <input type="checkbox" id="chk-reset-db-1" onchange="validateResetDbBtn()" class="mt-0.5 rounded bg-slate-900 border-slate-700 text-red-500 focus:ring-0">
+                        <span>1. He leído la advertencia y comprendo que se destruirán todos mis datos locales permanentemente.</span>
+                    </label>
+                    <label class="flex items-start gap-2.5 cursor-pointer text-slate-300 text-[11px]">
+                        <input type="checkbox" id="chk-reset-db-2" onchange="validateResetDbBtn()" class="mt-0.5 rounded bg-slate-900 border-slate-700 text-red-500 focus:ring-0">
+                        <span>2. Acepto reiniciar la base de datos al estado original de fábrica sin posibilidad de recuperación.</span>
+                    </label>
+                </div>
+
+                <!-- Input con Palabra Clave Obligatoria: DELETE -->
+                <div class="space-y-1.5">
+                    <label class="block text-slate-300 font-semibold text-[11px]">
+                        Para desbloquear el borrado completo, escribe la palabra <span class="text-red-400 font-mono tracking-wider">DELETE</span>:
+                    </label>
+                    <input type="text" id="input-reset-db-confirm" oninput="validateResetDbBtn()" placeholder="Escribe DELETE..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-slate-100 font-mono uppercase focus:outline-none focus:border-red-500">
+                </div>
+            </div>
+
+            <!-- Pie con Acciones -->
+            <div class="p-4 border-t border-slate-800 bg-slate-950/60 flex items-center justify-end gap-2 text-xs">
+                <button onclick="closeResetDatabaseModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium transition-colors">
+                    Cancelar
+                </button>
+                <button id="btn-modal-reset-db-confirm" disabled onclick="executeResetDatabase()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold shadow-lg shadow-red-600/30 transition-all flex items-center gap-1.5">
+                    <span>💣 SÍ, REINICIAR BASE DE DATOS DEFINITIVAMENTE</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 4: SIMULADOR INTERACTIVO DE COMPRA & SANDBOX WHAT-IF -->
+    <!-- ============================================================== -->
+    <div id="modal-simulator" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-purple-500/30 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fadeIn">
+            <!-- Cabecera del Simulador -->
+            <div class="p-4 border-b border-purple-500/20 flex items-center justify-between bg-purple-950/30">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center font-bold text-base">
+                        🧪
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm text-slate-100">Simulador de Compra & What-If Sandbox</h3>
+                        <p class="text-[11px] text-purple-300/80">Comprueba cómo afecta una inversión a tu precio medio, peso y rentabilidad.</p>
+                    </div>
+                </div>
+                <button onclick="closeSimulationModal()" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center text-sm">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Contenido con scroll -->
+            <div class="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
+                <!-- Parámetros de Simulación -->
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 p-4 rounded-xl bg-slate-950 border border-slate-800">
+                    <div>
+                        <label class="block text-slate-400 mb-1">Activo</label>
+                        <select id="modal-sim-ticker" onchange="runModalSimulation()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200">
+                            <!-- Llenado dinámico -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">Aportar por</label>
+                        <select id="modal-sim-mode" onchange="toggleModalSimInputMode()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200">
+                            <option value="amount">Importe en Euros (€)</option>
+                            <option value="shares">Número de Títulos</option>
+                        </select>
+                    </div>
+                    <div id="modal-sim-amount-container">
+                        <label class="block text-slate-400 mb-1">Dinero a Invertir (€)</label>
+                        <input type="number" id="modal-sim-amount" value="500" step="10" min="1" oninput="runModalSimulation()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200">
+                    </div>
+                    <div id="modal-sim-shares-container" class="hidden">
+                        <label class="block text-slate-400 mb-1">Títulos (Acciones)</label>
+                        <input type="number" id="modal-sim-shares" value="5" step="any" min="0.0001" oninput="runModalSimulation()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">Precio Unitario (€)</label>
+                        <input type="number" id="modal-sim-price" step="any" min="0.01" oninput="runModalSimulation()" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-slate-200">
+                    </div>
+                </div>
+
+                <!-- Tarjetas de Diagnóstico de Impacto -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                        <span class="text-slate-400 text-[11px]">Títulos & Coste Estimado</span>
+                        <div class="text-base font-bold mono-num text-slate-100" id="modal-res-shares-cost">--</div>
+                        <span class="text-[10px] text-slate-500" id="modal-res-unit-price">--</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                        <span class="text-slate-400 text-[11px]">Efecto en Precio Medio (DCA)</span>
+                        <div class="text-base font-bold mono-num" id="modal-res-avg-price">--</div>
+                        <span class="text-[10px]" id="modal-res-avg-shift">--</span>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+                        <span class="text-slate-400 text-[11px]">Nuevo Peso en Cartera</span>
+                        <div class="text-base font-bold mono-num text-sky-400" id="modal-res-allocation">--</div>
+                        <span class="text-[10px] text-slate-500" id="modal-res-allocation-shift">--</span>
+                    </div>
+                </div>
+
+                <!-- Matriz de Sensibilidad What-If -->
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                    <h4 class="font-bold text-slate-300 text-xs">📊 Matriz What-If: Rendimiento en Escenarios Futuros</h4>
+                    <div class="overflow-x-auto max-h-48">
+                        <table class="w-full text-left text-[11px] text-slate-300">
+                            <thead class="bg-slate-900 text-slate-400 uppercase font-semibold sticky top-0">
+                                <tr>
+                                    <th class="p-2">Escenario</th>
+                                    <th class="p-2">Precio Objetivo</th>
+                                    <th class="p-2">Valor Estimado</th>
+                                    <th class="p-2">Ganancia / Pérdida</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modal-sim-scenarios-body" class="divide-y divide-slate-800/60">
+                                <!-- Filas dinámicas -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Proyecciones de Interés Compuesto -->
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                    <h4 class="font-bold text-slate-300 text-xs">⏳ Proyección a Largo Plazo (7% anual compuesto)</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs" id="modal-sim-compounds-grid">
+                        <!-- Tarjetas generadas dinámicamente -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pie del Modal con Acción de Guardado como Simulación -->
+            <div class="p-4 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between text-xs">
+                <span class="text-slate-400 text-[11px]">¿Deseas dar seguimiento a esta prueba en tu cartera?</span>
+                <div class="flex items-center gap-2">
+                    <button onclick="closeSimulationModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium transition-colors">
+                        Cerrar
+                    </button>
+                    <button onclick="saveModalSimAsTx()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 font-semibold text-white shadow-md shadow-purple-500/20 transition-all flex items-center gap-1.5">
+                        <span>💾 Guardar como Compra Simulada</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

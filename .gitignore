@@ -1,0 +1,37 @@
+# Entornos virtuales de Python
+venv/
+.venv/
+env/
+ENV/
+
+# Bytecode y compilados
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Datos locales y SQLite (tus datos financieros privados no se suben a Git)
+data/*.db*
+data/*.sqlite*
+data/exports/*
+!data/.gitkeep
+!data/exports/.gitkeep
+
+# Variables de entorno y claves privadas
+.env
+.env.local
+
+# Logs
+*.log
+logs/
+
+# IDEs y sistemas operativos
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Config local de asistentes IA / backups
+.agents/
+GEMINI.md
+*.backup
